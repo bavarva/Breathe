@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Breathe — Calm Your Nervous System</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow-x: hidden; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #0d0d1a;
+    color: #fff;
+    min-height: 100vh;
+  }
+  #app {
+    min-height: 100vh;
+    background: linear-gradient(160deg, #0d0d1a 0%, #111128 50%, #0a1020 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-bottom: 48px;
+  }
+  .top-bar {
+    width: 100%;
+    max-width: 480px;
+    padding: 28px 22px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .app-title { font-size: 22px; font-weight: 600; color: #fff; letter-spacing: 0.3px; }
+  .tagline { font-size: 13px; color: rgba(255,255,255,0.38); margin-top: 2px; }
+
+  #home, #session {
+    width: 100%;
+    max-width: 480px;
+    padding: 0 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  #session { display: none; }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.8px;
+    color: rgba(255,255,255,0.3);
+    text-transform: uppercase;
+    align-self: flex-start;
+    margin: 28px 0 14px;
+  }
+  .patterns-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    width: 100%;
+  }
+  .pattern-card {
+    background: rgba(255,255,255,0.05);
+    border: 0.5px solid rgba(255,255,255,0.1);
+    border-radius: 18px;
+    padding: 16px 14px 14px;
+    cursor: pointer;
+    transition: transform 0.15s, background 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+  .pattern-card:active { transform: scale(0.96); }
+  .pattern-card.selected {
+    border-color: rgba(127,119,221,0.6);
+    background: rgba(127,119,221,0.13);
+  }
+  .pattern-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2.5px;
+    border-radius: 18px 18px 0 0;
+  }
+  .p-sleep::before  { background: linear-gradient(90deg,#7F77DD,#AFA9EC); }
+  .p-stress::before { background: linear-gradient(90deg,#5DCAA5,#1D9E75); }
+  .p-anxiety::before{ background: linear-gradient(90deg,#85B7EB,#378ADD); }
+  .p-anger::before  { background: linear-gradient(90deg,#F09995,#E24B4A); }
+  .p-sad::before    { background: linear-gradient(90deg,#FAC775,#EF9F27); }
+  .p-calm::before   { background: linear-gradient(90deg,#C0DD97,#639922); }
+  .p-focus::before  { background: linear-gradient(90deg,#F4C0D1,#D4537E); }
+  .p-nerve::before  { background: linear-gradient(90deg,#AFA9EC,#7F77DD); }
+  .card-icon  { font-size: 24px; margin-bottom: 9px; display: block; }
+  .card-name  { font-size: 14px; font-weight: 600; color: rgba(255,255,255,0.92); margin-bottom: 4px; }
+  .card-desc  { font-size: 11.5px; color: rgba(255,255,255,0.42); line-height: 1.4; }
+  .card-tag   {
+    display: inline-block; margin-top: 9px;
+    font-size: 10px; padding: 3px 9px; border-radius: 20px;
+    background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.45);
+  }
+
+  .start-btn {
+    width: 100%; margin-top: 26px;
+    padding: 19px; border-radius: 50px; border: none;
+    background: linear-gradient(135deg, #7F77DD, #534AB7);
+    color: #fff; font-size: 17px; font-weight: 600;
+    cursor: pointer; letter-spacing: 0.2px;
+    transition: opacity 0.2s, transform 0.1s;
+    box-shadow: 0 8px 32px rgba(127,119,221,0.3);
+  }
+  .start-btn:active { transform: scale(0.98); opacity: 0.9; }
+
+  /* ── Session ── */
+  .sess-topbar {
+    width: 100%;
+    display: flex; align-items: center; justify-content: space-between;
+    padding-top: 10px;
+  }
+  .back-btn {
+    background: none;
+    border: 0.5px solid rgba(255,255,255,0.18);
+    color: rgba(255,255,255,0.55);
+    border-radius: 20px; padding: 7px 16px;
+    font-size: 13px; cursor: pointer;
+  }
+  .session-name { font-size: 13px; color: rgba(255,255,255,0.45); }
+
+  .phase-label {
+    font-size: 12px; letter-spacing: 2.5px; text-transform: uppercase;
+    color: rgba(255,255,255,0.38); margin-top: 30px; margin-bottom: 6px; height: 18px;
+  }
+  .phase-instruction {
+    font-size: 34px; font-weight: 500;
+    color: rgba(255,255,255,0.95); margin-bottom: 6px;
+  }
+  .phase-timer { font-size: 14px; color: rgba(255,255,255,0.3); margin-bottom: 36px; }
+
+  .circle-wrap {
+    position: relative; width: 250px; height: 250px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .ring-svg { position: absolute; top:0; left:0; width:250px; height:250px; transform: rotate(-90deg); }
+  .ring-bg { fill: none; stroke: rgba(255,255,255,0.06); stroke-width: 4; }
+  .ring-progress { fill: none; stroke-width: 4; stroke-linecap: round; }
+
+  .breath-circle {
+    width: 168px; height: 168px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    border: 0.5px solid rgba(127,119,221,0.35);
+    transition: transform 0.08s linear, background 0.6s;
+  }
+  .breath-number { font-size: 40px; font-weight: 300; color: rgba(255,255,255,0.9); }
+
+  .cycle-count {
+    margin-top: 26px; font-size: 12px;
+    color: rgba(255,255,255,0.3); letter-spacing: 1.5px;
+  }
+  .cycle-dots { display:flex; gap:8px; margin-top:10px; justify-content:center; }
+  .dot { width:7px; height:7px; border-radius:50%; background:rgba(255,255,255,0.12); transition: background 0.4s; }
+  .dot.done   { background: #7F77DD; }
+  .dot.current{ background: rgba(127,119,221,0.45); }
+
+  .controls { display:flex; gap:12px; margin-top:30px; width:100%; max-width:300px; }
+  .ctrl-btn {
+    flex:1; padding:15px; border-radius:14px;
+    border: 0.5px solid rgba(255,255,255,0.14);
+    background: rgba(255,255,255,0.06);
+    color: rgba(255,255,255,0.65); font-size:15px; cursor:pointer;
+    transition: background 0.2s;
+  }
+  .ctrl-btn:active { background: rgba(255,255,255,0.12); }
+  .ctrl-btn.primary {
+    background: rgba(127,119,221,0.22);
+    border-color: rgba(127,119,221,0.4);
+    color: #c0bbf5;
+  }
+  .tip-box {
+    margin-top: 26px;
+    background: rgba(255,255,255,0.04);
+    border: 0.5px solid rgba(255,255,255,0.08);
+    border-radius: 14px; padding: 14px 16px; width: 100%;
+    font-size: 12.5px; color: rgba(255,255,255,0.38); line-height: 1.65;
+  }
+  .tip-box b { color: rgba(255,255,255,0.62); font-weight: 500; }
+
+  .complete-msg {
+    margin-top: 18px; text-align: center;
+    font-size: 15px; color: rgba(255,255,255,0.5); line-height: 1.7;
+    display: none;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="top-bar">
+    <div>
+      <div class="app-title">🌬 Breathe</div>
+      <div class="tagline">calm your nervous system</div>
+    </div>
+  </div>
+
+  <!-- HOME -->
+  <div id="home">
+    <div class="section-label">What do you need right now?</div>
+    <div class="patterns-grid" id="patternsGrid"></div>
+    <button class="start-btn" onclick="startSession()">✦ Begin Session</button>
+  </div>
+
+  <!-- SESSION -->
+  <div id="session">
+    <div class="sess-topbar">
+      <button class="back-btn" onclick="goHome()">← Back</button>
+      <div class="session-name" id="sessionName"></div>
+    </div>
+
+    <div class="phase-label" id="phaseLabel">GET READY</div>
+    <div class="phase-instruction" id="phaseInstruction">Find a comfortable position</div>
+    <div class="phase-timer" id="phaseTimer">&nbsp;</div>
+
+    <div class="circle-wrap">
+      <svg class="ring-svg" viewBox="0 0 250 250" xmlns="http://www.w3.org/2000/svg">
+        <circle class="ring-bg" cx="125" cy="125" r="119"/>
+        <circle class="ring-progress" id="ringProgress" cx="125" cy="125" r="119"/>
+      </svg>
+      <div class="breath-circle" id="breathCircle">
+        <div class="breath-number" id="breathNumber">—</div>
+      </div>
+    </div>
+
+    <div class="cycle-count" id="cycleCount">CYCLE 0 / 0</div>
+    <div class="cycle-dots" id="cycleDots"></div>
+
+    <div class="controls">
+      <button class="ctrl-btn" onclick="goHome()">End</button>
+      <button class="ctrl-btn primary" id="pauseBtn" onclick="togglePause()">Pause</button>
+    </div>
+
+    <div class="tip-box" id="tipBox"></div>
+    <div class="complete-msg" id="completeMsg">
+      Session complete 🌿<br>
+      <span style="font-size:13px;color:rgba(255,255,255,0.3);">Take a moment before moving on.</span>
+    </div>
+  </div>
+</div>
+
+<script>
+const PATTERNS = [
+  {
+    id:'sleep', name:'Fall Asleep', icon:'🌙', cls:'p-sleep',
+    desc:'Slow the mind for sleep', tag:'insomnia · rest',
+    phases:[{label:'Inhale',duration:4},{label:'Hold',duration:7},{label:'Exhale',duration:8}],
+    cycles:4, color:'#7F77DD',
+    tip:'<b>4-7-8 breathing.</b> Activates the parasympathetic nervous system, drops your heart rate, and quiets racing thoughts so sleep comes naturally.'
+  },
+  {
+    id:'stress', name:'Relieve Stress', icon:'🌊', cls:'p-stress',
+    desc:'Reset the stress response', tag:'stress · overwhelm',
+    phases:[{label:'Inhale',duration:4},{label:'Hold',duration:4},{label:'Exhale',duration:4},{label:'Hold',duration:4}],
+    cycles:5, color:'#1D9E75',
+    tip:'<b>Box breathing.</b> Equal counts in all four phases. Used by Navy SEALs to reset the nervous system and restore calm under intense pressure.'
+  },
+  {
+    id:'anxiety', name:'Ease Anxiety', icon:'💧', cls:'p-anxiety',
+    desc:'Longer exhale calms panic', tag:'anxious · nervous',
+    phases:[{label:'Inhale',duration:4},{label:'Exhale',duration:6}],
+    cycles:8, color:'#378ADD',
+    tip:'<b>4-6 pattern.</b> Exhaling longer than your inhale directly activates the vagus nerve, the body\'s fastest brake pedal for anxiety and panic.'
+  },
+  {
+    id:'anger', name:'Cool Anger', icon:'🔥', cls:'p-anger',
+    desc:'Discharge emotional heat', tag:'anger · frustration',
+    phases:[{label:'Inhale',duration:4},{label:'Hold',duration:2},{label:'Exhale',duration:8}],
+    cycles:6, color:'#E24B4A',
+    tip:'<b>Long exhale breathing.</b> Doubling the exhale length rapidly slows the heart rate and engages rest-and-digest mode to cool intense emotional heat.'
+  },
+  {
+    id:'sad', name:'Lift Mood', icon:'🌤', cls:'p-sad',
+    desc:'Gentle energising breath', tag:'sad · lonely · low',
+    phases:[{label:'Inhale',duration:5},{label:'Hold',duration:2},{label:'Exhale',duration:5}],
+    cycles:6, color:'#EF9F27',
+    tip:'<b>Coherent breathing.</b> Around 6 breaths per minute creates heart-rate variability shown in studies to elevate mood and reduce depressive symptoms.'
+  },
+  {
+    id:'calm', name:'Stay Calm', icon:'✨', cls:'p-calm',
+    desc:'Maintain peaceful baseline', tag:'calm · peace · daily',
+    phases:[{label:'Inhale',duration:4},{label:'Hold',duration:4},{label:'Exhale',duration:6}],
+    cycles:5, color:'#639922',
+    tip:'<b>Extended exhale pattern.</b> Keeps you grounded and present without inducing sleepiness. Ideal for everyday use throughout the day.'
+  },
+  {
+    id:'focus', name:'Boost Focus', icon:'🎯', cls:'p-focus',
+    desc:'Alert, sharp and clear', tag:'distracted · foggy',
+    phases:[{label:'Inhale',duration:6},{label:'Hold',duration:2},{label:'Exhale',duration:4}],
+    cycles:5, color:'#D4537E',
+    tip:'<b>Stimulating breath.</b> A longer inhale raises CO₂ sensitivity and increases mental alertness. Great before studying, a meeting, or focused work.'
+  },
+  {
+    id:'nerve', name:'Calm Nerves', icon:'🕊', cls:'p-nerve',
+    desc:'Before a big moment', tag:'nervous · jittery · exam',
+    phases:[{label:'Inhale',duration:4},{label:'Hold',duration:4},{label:'Exhale',duration:8}],
+    cycles:4, color:'#AFA9EC',
+    tip:'<b>Pre-performance breathing.</b> Doubling the exhale quickly engages the parasympathetic system. Used by athletes and performers right before going on.'
+  }
+];
+
+let selected = PATTERNS[0];
+let running = false, paused = false;
+let animFrame = null;
+let phaseIndex = 0, cyclesDone = 0;
+let phaseStart = 0, totalPhaseMs = 0, elapsedOnPause = 0;
+const R = 119;
+const CIRC = 2 * Math.PI * R;
+
+function renderHome() {
+  const grid = document.getElementById('patternsGrid');
+  grid.innerHTML = '';
+  PATTERNS.forEach(p => {
+    const card = document.createElement('div');
+    card.className = `pattern-card ${p.cls}${p.id === selected.id ? ' selected' : ''}`;
+    card.innerHTML = `
+      <span class="card-icon">${p.icon}</span>
+      <div class="card-name">${p.name}</div>
+      <div class="card-desc">${p.desc}</div>
+      <span class="card-tag">${p.tag}</span>
+    `;
+    card.onclick = () => { selected = p; renderHome(); };
+    grid.appendChild(card);
+  });
+}
+
+function startSession() {
+  document.getElementById('home').style.display = 'none';
+  document.getElementById('session').style.display = 'flex';
+  document.getElementById('completeMsg').style.display = 'none';
+  document.getElementById('sessionName').textContent = selected.icon + ' ' + selected.name;
+  document.getElementById('tipBox').innerHTML = selected.tip;
+
+  const ring = document.getElementById('ringProgress');
+  ring.style.stroke = selected.color;
+  ring.style.strokeDasharray = CIRC;
+  ring.style.strokeDashoffset = CIRC;
+
+  document.getElementById('breathCircle').style.background =
+    `radial-gradient(circle at 40% 35%, ${selected.color}55, ${selected.color}18)`;
+  document.getElementById('breathCircle').style.borderColor =
+    selected.color + '44';
+
+  phaseIndex = 0; cyclesDone = 0; paused = false;
+  document.getElementById('pauseBtn').textContent = 'Pause';
+  buildDots(); updateCycleCount();
+
+  setTimeout(() => {
+    running = true;
+    phaseStart = performance.now();
+    const ph = selected.phases[0];
+    totalPhaseMs = ph.duration * 1000;
+    setPhaseUI(ph);
+    animFrame = requestAnimationFrame(tick);
+  }, 800);
+}
+
+function buildDots() {
+  const w = document.getElementById('cycleDots');
+  w.innerHTML = '';
+  for (let i = 0; i < selected.cycles; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot'; d.id = 'dot_' + i;
+    w.appendChild(d);
+  }
+}
+
+function updateCycleCount() {
+  document.getElementById('cycleCount').textContent =
+    'CYCLE ' + cyclesDone + ' / ' + selected.cycles;
+}
+
+function setPhaseUI(ph) {
+  document.getElementById('phaseLabel').textContent = ph.label.toUpperCase();
+  document.getElementById('phaseInstruction').textContent = ph.label;
+  const ring = document.getElementById('ringProgress');
+  if (ph.label === 'Inhale') ring.style.stroke = selected.color;
+  else if (ph.label === 'Hold') ring.style.stroke = 'rgba(255,255,255,0.28)';
+  else ring.style.stroke = 'rgba(255,255,255,0.12)';
+}
+
+function tick(now) {
+  if (!running || paused) return;
+  const elapsed = now - phaseStart;
+  const progress = Math.min(elapsed / totalPhaseMs, 1);
+  const remaining = Math.max(0, Math.ceil((totalPhaseMs - elapsed) / 1000));
+
+  document.getElementById('breathNumber').textContent = remaining > 0 ? remaining : '';
+  document.getElementById('phaseTimer').textContent = remaining > 0 ? remaining + 's' : '';
+
+  const ph = selected.phases[phaseIndex];
+  const ring = document.getElementById('ringProgress');
+  let scale = 1;
+
+  if (ph.label === 'Inhale') {
+    ring.style.strokeDashoffset = CIRC * (1 - progress);
+    scale = 1 + 0.3 * progress;
+  } else if (ph.label === 'Exhale') {
+    ring.style.strokeDashoffset = CIRC * progress;
+    scale = 1.3 - 0.3 * progress;
+  } else {
+    scale = (phaseIndex === 1 || (phaseIndex > 0 && selected.phases[phaseIndex - 1] && selected.phases[phaseIndex-1].label === 'Inhale')) ? 1.3 : 1;
+    ring.style.strokeDashoffset = scale > 1.1 ? 0 : CIRC;
+  }
+
+  document.getElementById('breathCircle').style.transform = 'scale(' + scale.toFixed(3) + ')';
+
+  if (progress < 1) {
+    animFrame = requestAnimationFrame(tick);
+  } else {
+    nextPhase();
+  }
+}
+
+function nextPhase() {
+  phaseIndex++;
+  if (phaseIndex >= selected.phases.length) {
+    phaseIndex = 0;
+    cyclesDone++;
+    updateCycleCount();
+    const prev = document.getElementById('dot_' + (cyclesDone - 1));
+    if (prev) prev.className = 'dot done';
+    if (cyclesDone >= selected.cycles) { sessionComplete(); return; }
+  }
+  const ph = selected.phases[phaseIndex];
+  totalPhaseMs = ph.duration * 1000;
+  phaseStart = performance.now();
+  setPhaseUI(ph);
+  animFrame = requestAnimationFrame(tick);
+}
+
+function sessionComplete() {
+  running = false;
+  document.getElementById('phaseLabel').textContent = 'COMPLETE';
+  document.getElementById('phaseInstruction').textContent = 'Well done 🌿';
+  document.getElementById('phaseTimer').textContent = '';
+  document.getElementById('breathNumber').textContent = '';
+  document.getElementById('breathCircle').style.transform = 'scale(1)';
+  document.getElementById('completeMsg').style.display = 'block';
+}
+
+function togglePause() {
+  if (!running) return;
+  paused = !paused;
+  document.getElementById('pauseBtn').textContent = paused ? 'Resume' : 'Pause';
+  if (!paused) {
+    const remaining = parseFloat(document.getElementById('breathNumber').textContent) || 1;
+    phaseStart = performance.now() - (totalPhaseMs - remaining * 1000);
+    animFrame = requestAnimationFrame(tick);
+  }
+}
+
+function goHome() {
+  running = false; paused = false;
+  if (animFrame) cancelAnimationFrame(animFrame);
+  document.getElementById('home').style.display = 'flex';
+  document.getElementById('session').style.display = 'none';
+  renderHome();
+}
+
+renderHome();
+</script>
+</body>
+</html>
